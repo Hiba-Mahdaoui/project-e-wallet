@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>E-Wallet — Gérez vos finances facilement</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    /* ---- LANDING PAGE STYLES ---- */
+    body { overflow-x: hidden; }
+
+    /* Background mesh */
+    .bg-mesh {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 20%, rgba(0,229,200,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 90% 80%, rgba(108,99,255,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(0,229,200,0.03) 0%, transparent 70%);
+    }
+    .grid-overlay {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    /* ---- NAVBAR ---- */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 72px;
+      display: flex; align-items: center;
+      padding: 0 48px;
+      background: rgba(8,12,20,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      animation: fadeIn 0.6s ease;
+    }
+    .navbar-inner {
+      width: 100%; max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 4px;
+    }
+    .nav-link {
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+    .nav-link:hover { color: var(--text-primary); background: var(--bg-glass); }
+    .nav-link.active { color: var(--accent); background: var(--accent-dim); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* ---- HERO ---- */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 120px 48px 80px;
+      position: relative; z-index: 1;
+    }
+    .hero-inner {
+      width: 100%; max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 16px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 28px;
+      animation: fadeUp 0.6s ease;
+    }
+    .hero-tag::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    .hero-title {
+      font-size: clamp(2.4rem, 5vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+      animation: fadeUp 0.7s ease;
+    }
+    .hero-title .line2 {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-desc {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+      max-width: 480px;
+      margin-bottom: 40px;
+      animation: fadeUp 0.8s ease;
+    }
+    .hero-actions {
+      display: flex; align-items: center; gap: 16px;
+      animation: fadeUp 0.9s ease;
+    }
+    .hero-stats {
+      display: flex; gap: 40px; margin-top: 56px;
+      animation: fadeUp 1s ease;
+    }
+    .stat-item {}
+    .stat-value {
+      font-size: 2rem; font-weight: 800;
+      color: var(--text-primary); letter-spacing: -0.02em;
+    }
+    .stat-value span { color: var(--accent); }
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+
+    /* ---- HERO VISUAL ---- */
+    .hero-visual {
+      position: relative;
+      animation: fadeIn 1.2s ease;
+    }
+    .card-mockup {
+      background: linear-gradient(135deg, #1a2640, #0d1a2e);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+      animation: float 5s ease-in-out infinite;
+    }
+    .card-mockup::before {
+      content: '';
+      position: absolute; top: -40%; right: -20%;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(0,229,200,0.18), transparent 70%);
+      border-radius: 50%;
+    }
+    .card-chip {
+      width: 44px; height: 32px;
+      background: linear-gradient(135deg, #d4a843, #f5c842);
+      border-radius: 6px; margin-bottom: 24px;
+    }
+    .card-number {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 28px;
+    }
+    .card-info-row {
+      display: flex; justify-content: space-between;
+    }
+    .card-info-label {
+      font-size: 0.7rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: rgba(255,255,255,0.4);
+      margin-bottom: 4px;
+    }
+    .card-info-value {
+      font-size: 0.95rem; font-weight: 600;
+      color: rgba(255,255,255,0.9);
+    }
+    .card-network {
+      position: absolute; bottom: 28px; right: 28px;
+      font-size: 1.8rem; opacity: 0.6;
+    }
+
+    /* Floating elements */
+    .float-pill {
+      position: absolute;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 10px 18px;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.85rem; font-weight: 600;
+      box-shadow: var(--shadow-card);
+      white-space: nowrap;
+    }
+    .float-pill-icon {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+    }
+    .pill-1 {
+      top: -20px; right: -30px;
+      animation: float 4s ease-in-out infinite 0.5s;
+    }
+    .pill-1 .float-pill-icon { background: rgba(0,229,160,0.2); color: var(--success); }
+    .pill-2 {
+      bottom: 40px; left: -40px;
+      animation: float 4.5s ease-in-out infinite 1s;
+    }
+    .pill-2 .float-pill-icon { background: var(--accent2-dim); color: var(--accent2); }
+
+    /* ---- SECTIONS ---- */
+    section {
+      padding: 100px 48px;
+      position: relative; z-index: 1;
+    }
+    .section-inner {
+      width: 100%; max-width: 1200px; margin: 0 auto;
+    }
+    .section-header {
+      text-align: center; margin-bottom: 64px;
+    }
+    .section-subtitle {
+      font-size: 0.82rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--accent); margin-bottom: 14px;
+    }
+    .section-h2 {
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      font-weight: 800; letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    .section-p {
+      font-size: 1.05rem; color: var(--text-secondary);
+      max-width: 540px; margin: 0 auto; line-height: 1.7;
+    }
+
+    /* ---- ABOUT ---- */
+    #about { background: linear-gradient(180deg, transparent, rgba(13,19,32,0.6), transparent); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+    }
+    .about-img-area {
+      position: relative;
+    }
+    .about-visual {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      position: relative; overflow: hidden;
+    }
+    .about-visual::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,229,200,0.05), transparent);
+    }
+    .about-stat-row {
+      display: flex; gap: 16px; margin-bottom: 16px;
+    }
+    .about-stat-box {
+      flex: 1; background: var(--bg-secondary);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 20px; text-align: center;
+    }
+    .about-stat-num {
+      font-size: 1.8rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .about-stat-lbl { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+    .about-content h3 {
+      font-size: 2rem; font-weight: 800;
+      letter-spacing: -0.02em; margin-bottom: 18px;
+    }
+    .about-content p {
+      color: var(--text-secondary); line-height: 1.8; margin-bottom: 14px;
+    }
+    .about-list { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+    .about-list-item {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.9rem; color: var(--text-secondary);
+    }
+    .about-list-dot {
+      width: 8px; height: 8px;
+      background: var(--accent); border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* ---- FEATURES ---- */
+    #features {}
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      transition: var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: var(--transition);
+    }
+    .feature-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-glow);
+    }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon {
+      width: 52px; height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--accent-dim);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 20px;
+    }
+    .feature-icon.purple { background: var(--accent2-dim); }
+    .feature-icon.red { background: var(--danger-dim); }
+    .feature-icon.yellow { background: rgba(255,179,64,0.15); }
+    .feature-icon.green { background: rgba(0,229,160,0.15); }
+    .feature-icon.blue { background: rgba(56,189,248,0.15); }
+    .feature-title {
+      font-size: 1.05rem; font-weight: 700; margin-bottom: 10px;
+    }
+    .feature-desc { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7; }
+
+    /* ---- CONTACT ---- */
+    #contact { background: linear-gradient(180deg, transparent, rgba(13,19,32,0.8), transparent); }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; align-items: start;
+    }
+    .contact-info h3 { font-size: 1.6rem; font-weight: 800; margin-bottom: 14px; }
+    .contact-info p { color: var(--text-secondary); line-height: 1.8; margin-bottom: 32px; }
+    .contact-methods { display: flex; flex-direction: column; gap: 16px; }
+    .contact-method {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .contact-method-icon {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-dim);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .contact-form { display: flex; flex-direction: column; gap: 18px; }
+    .contact-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-textarea {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px 16px;
+      color: var(--text-primary); font-size: 0.95rem;
+      resize: vertical; min-height: 120px; width: 100%;
+      transition: var(--transition);
+    }
+    .form-textarea:focus {
+      outline: none; border-color: var(--border-accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+    .form-textarea::placeholder { color: var(--text-muted); }
+
+    /* ---- FOOTER ---- */
+    footer {
+      padding: 40px 48px;
+      border-top: 1px solid var(--border);
+      position: relative; z-index: 1;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-copy { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* ---- Scroll reveal ---- */
+    .reveal { opacity: 0; transform: translateY(24px); transition: var(--transition-slow); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .navbar { padding: 0 24px; }
+      .hero { padding: 100px 24px 60px; }
+      .hero-inner { grid-template-columns: 1fr; gap: 60px; }
+      .hero-visual { display: none; }
+      .about-grid, .contact-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      section { padding: 70px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="grid-overlay"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="logo">
+        <div class="logo-icon">💳</div>
+        <div class="logo-text">e<span>Wallet</span></div>
+      </div>
+      <div class="nav-links">
+        <a href="#home" class="nav-link active" onclick="scrollTo('home',this)">Accueil</a>
+        <a href="#about" class="nav-link" onclick="scrollTo('about',this)">À propos</a>
+        <a href="#features" class="nav-link" onclick="scrollTo('features',this)">Fonctionnalités</a>
+        <a href="#contact" class="nav-link" onclick="scrollTo('contact',this)">Contact</a>
+      </div>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-secondary btn-sm">Connexion</a>
+        <a href="login.html#signup" class="btn btn-primary btn-sm">S'inscrire</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="home">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-tag">🚀 Nouvelle génération de paiement</div>
+        <h1 class="hero-title">
+          Gérez vos<br/>
+          <span class="line2">finances facilement</span><br/>
+          en toute sécurité
+        </h1>
+        <p class="hero-desc">
+          Simplifiez vos paiements et transactions grâce à notre solution moderne. Envoyez, recevez et gérez votre argent en quelques secondes.
+        </p>
+        <div class="hero-actions">
+          <a href="login.html" class="btn btn-primary btn-lg">
+            <span>🔐</span> Connexion
+          </a>
+          <a href="login.html#signup" class="btn btn-secondary btn-lg">
+            <span>✨</span> S'inscrire
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-value">2M<span>+</span></div>
+            <div class="stat-label">Utilisateurs actifs</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">99<span>%</span></div>
+            <div class="stat-label">Taux de satisfaction</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">24<span>/7</span></div>
+            <div class="stat-label">Support disponible</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="card-mockup">
+          <div class="card-chip"></div>
+          <div class="card-number">4562 •••• •••• 7891</div>
+          <div class="card-info-row">
+            <div>
+              <div class="card-info-label">Titulaire</div>
+              <div class="card-info-value">Ahmed B.</div>
+            </div>
+            <div>
+              <div class="card-info-label">Expire</div>
+              <div class="card-info-value">08/28</div>
+            </div>
+          </div>
+          <div class="card-network">⬤⬤</div>
+        </div>
+        <div class="float-pill pill-1">
+          <div class="float-pill-icon">✅</div>
+          <div>
+            <div style="font-size:0.78rem;color:var(--text-muted)">Transfert reçu</div>
+            <div style="font-size:0.92rem;font-weight:700;color:var(--success)">+ 3 500 DH</div>
+          </div>
+        </div>
+        <div class="float-pill pill-2">
+          <div class="float-pill-icon">⚡</div>
+          <div>
+            <div style="font-size:0.78rem;color:var(--text-muted)">Transfert instantané</div>
+            <div style="font-size:0.88rem;font-weight:600;">Disponible</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-inner">
+      <div class="about-grid reveal">
+        <div class="about-img-area">
+          <div class="about-visual">
+            <div class="about-stat-row">
+              <div class="about-stat-box">
+                <div class="about-stat-num">156</div>
+                <div class="about-stat-lbl">Pays supportés</div>
+              </div>
+              <div class="about-stat-box">
+                <div class="about-stat-num">0%</div>
+                <div class="about-stat-lbl">Frais cachés</div>
+              </div>
+            </div>
+            <div class="about-stat-row">
+              <div class="about-stat-box">
+                <div class="about-stat-num">3s</div>
+                <div class="about-stat-lbl">Transferts instantanés</div>
+              </div>
+              <div class="about-stat-box">
+                <div class="about-stat-num">256</div>
+                <div class="about-stat-lbl">Bit encryption</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="about-content">
+          <div class="section-subtitle">À propos d'eWallet</div>
+          <h3>Votre portefeuille numérique de confiance</h3>
+          <p>eWallet est une solution de paiement numérique de nouvelle génération, conçue pour simplifier la gestion de vos finances au quotidien. Profitez d'une expérience bancaire moderne, sécurisée et intuitive.</p>
+          <p>Fondée en 2021, notre plateforme compte plus de 2 millions d'utilisateurs actifs qui nous font confiance pour leurs transactions quotidiennes.</p>
+          <div class="about-list">
+            <div class="about-list-item">
+              <div class="about-list-dot"></div>
+              Sécurité de niveau bancaire avec chiffrement AES-256
+            </div>
+            <div class="about-list-item">
+              <div class="about-list-dot"></div>
+              Transferts instantanés en quelques secondes
+            </div>
+            <div class="about-list-item">
+              <div class="about-list-dot"></div>
+              Gestion multi-cartes simplifiée
+            </div>
+            <div class="about-list-item">
+              <div class="about-list-dot"></div>
+              Support client disponible 24h/24 et 7j/7
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="section-inner">
+      <div class="section-header reveal">
+        <div class="section-subtitle">Fonctionnalités</div>
+        <h2 class="section-h2">Tout ce dont vous avez besoin</h2>
+        <p class="section-p">Une suite complète d'outils financiers pour gérer votre argent avec simplicité et efficacité.</p>
+      </div>
+      <div class="features-grid reveal">
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-title">Transferts instantanés</div>
+          <div class="feature-desc">Envoyez de l'argent en quelques secondes vers n'importe quel bénéficiaire. Frais de 13,4 DH seulement pour les transferts instantanés.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon purple">💳</div>
+          <div class="feature-title">Gestion multi-cartes</div>
+          <div class="feature-desc">Ajoutez et gérez plusieurs cartes bancaires. Définissez une carte favorite et effectuez vos paiements facilement.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon red">🔒</div>
+          <div class="feature-title">Sécurité avancée</div>
+          <div class="feature-desc">Vos données sont protégées par un chiffrement de niveau militaire. Authentification forte pour chaque transaction.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon yellow">📊</div>
+          <div class="feature-title">Vue d'ensemble financière</div>
+          <div class="feature-desc">Suivez vos revenus, dépenses et transactions en temps réel grâce à des tableaux de bord intuitifs.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon green">👥</div>
+          <div class="feature-title">Bénéficiaires sauvegardés</div>
+          <div class="feature-desc">Enregistrez vos contacts fréquents pour des transferts encore plus rapides. Gérez votre liste de bénéficiaires facilement.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon blue">🌍</div>
+          <div class="feature-title">Disponible partout</div>
+          <div class="feature-desc">Accédez à votre portefeuille depuis n'importe quel appareil, à tout moment. Web, mobile, tablette – toujours disponible.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-inner">
+      <div class="section-header reveal">
+        <div class="section-subtitle">Contact</div>
+        <h2 class="section-h2">Contactez-nous</h2>
+        <p class="section-p">Notre équipe est disponible pour répondre à toutes vos questions.</p>
+      </div>
+      <div class="contact-grid reveal">
+        <div class="contact-info">
+          <h3>Nous sommes à votre écoute</h3>
+          <p>Vous avez des questions sur notre service ? Notre équipe de support est disponible 24h/24, 7j/7 pour vous aider.</p>
+          <div class="contact-methods">
+            <div class="contact-method">
+              <div class="contact-method-icon">📧</div>
+              <div>
+                <div style="font-weight:600;font-size:0.9rem;">Email</div>
+                <div style="font-size:0.85rem;color:var(--text-muted)">support@ewallet.ma</div>
+              </div>
+            </div>
+            <div class="contact-method">
+              <div class="contact-method-icon">📞</div>
+              <div>
+                <div style="font-weight:600;font-size:0.9rem;">Téléphone</div>
+                <div style="font-size:0.85rem;color:var(--text-muted)">+212 5xx-xxxx-xx</div>
+              </div>
+            </div>
+            <div class="contact-method">
+              <div class="contact-method-icon">💬</div>
+              <div>
+                <div style="font-weight:600;font-size:0.9rem;">Chat en direct</div>
+                <div style="font-size:0.85rem;color:var(--text-muted)">Disponible 24/7</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="contact-form">
+          <div class="contact-form-row">
+            <div class="form-group">
+              <label class="form-label">Prénom</label>
+              <input type="text" class="form-input" placeholder="Ahmed"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nom</label>
+              <input type="text" class="form-input" placeholder="Benali"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" placeholder="ahmed@email.com"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-textarea" placeholder="Votre message..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="sendContact()">
+            <span>📤</span> Envoyer le message
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="logo">
+        <div class="logo-icon">💳</div>
+        <div class="logo-text">e<span>Wallet</span></div>
+      </div>
+      <div class="footer-copy">© 2025 eWallet. Tous droits réservés.</div>
+      <div style="display:flex;gap:16px;font-size:0.85rem;color:var(--text-muted)">
+        <a href="#" style="transition:var(--transition)" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-muted)'">Confidentialité</a>
+        <a href="#" style="transition:var(--transition)" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-muted)'">Conditions</a>
+        <a href="#" style="transition:var(--transition)" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-muted)'">Aide</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Smooth scroll + active link
+    function scrollTo(id, el) {
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      if(el) el.classList.add('active');
+      const target = document.getElementById(id);
+      if(target) target.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Active link on scroll
+    window.addEventListener('scroll', () => {
+      const sections = ['home','about','features','contact'];
+      sections.forEach(id => {
+        const sec = document.getElementById(id);
+        if(sec) {
+          const rect = sec.getBoundingClientRect();
+          if(rect.top <= 100 && rect.bottom > 100) {
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            const activeLink = document.querySelector(`.nav-link[href="#${id}"]`);
+            if(activeLink) activeLink.classList.add('active');
+          }
+        }
+      });
+    });
+
+    function sendContact() {
+      showToast('✅ Message envoyé avec succès !', 'success');
+    }
+
+    function showToast(msg, type='success') {
+      const t = document.createElement('div');
+      t.className = `toast toast-${type}`;
+      t.innerHTML = `<span>${type==='success'?'✅':'❌'}</span><span>${msg}</span>`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 3500);
+    }
+  </script>
+</body>
+</html>
